@@ -1,51 +1,105 @@
 {
-    "head-transparency": { "type": "header", "description": "Trasparenza del pannello" },
-    "transparency-enabled": { "type": "switch", "default": true, "description": "Rendi trasparente il pannello" },
+    "head-transparency": {
+        "type": "header",
+        "description": "Panel transparency"
+    },
+    "transparency-enabled": {
+        "type": "switch",
+        "default": true,
+        "description": "Make the panel transparent"
+    },
     "panel-opacity": {
-        "type": "scale", "default": 0, "min": 0, "max": 100, "step": 5,
-        "description": "Opacità dello sfondo (0 = trasparente, 100 = come il tema)",
+        "type": "scale",
+        "default": 0,
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "description": "Background opacity (0 = transparent, 100 = as in the theme)",
         "dependency": "transparency-enabled"
     },
     "remove-border": {
-        "type": "switch", "default": true,
-        "description": "Togli la linea e l'ombra sul bordo del pannello",
+        "type": "switch",
+        "default": true,
+        "description": "Remove the line and shadow on the panel edge",
         "dependency": "transparency-enabled"
     },
-
-    "head-target": { "type": "header", "description": "Icone coinvolte negli effetti" },
-    "target": {
-        "type": "combobox", "default": "all",
-        "options": {
-            "Tutte le icone del pannello (app, menu, orologio, area di notifica…)": "all",
-            "Solo le app (elenco finestre e lanciatori)": "apps"
-        },
-        "description": "Icone coinvolte"
+    "head-target": {
+        "type": "header",
+        "description": "Icons affected by the effects"
     },
-
-    "head-zoom": { "type": "header", "description": "Ingrandimento al passaggio del mouse" },
-    "zoom-enabled": { "type": "switch", "default": true, "description": "Ingrandisci le icone al passaggio del mouse" },
+    "target": {
+        "type": "combobox",
+        "default": "all",
+        "options": {
+            "All panel icons (apps, menu, clock, system tray…)": "all",
+            "Apps only (window list and launchers)": "apps"
+        },
+        "description": "Icons affected"
+    },
+    "head-zoom": {
+        "type": "header",
+        "description": "Magnify on mouse hover"
+    },
+    "zoom-enabled": {
+        "type": "switch",
+        "default": true,
+        "description": "Magnify icons when the mouse passes over them"
+    },
     "zoom-factor": {
-        "type": "scale", "default": 1.6, "min": 1.1, "max": 2.5, "step": 0.05,
-        "description": "Fattore di ingrandimento massimo", "dependency": "zoom-enabled"
+        "type": "scale",
+        "default": 1.6,
+        "min": 1.1,
+        "max": 2.5,
+        "step": 0.05,
+        "description": "Maximum magnification factor",
+        "dependency": "zoom-enabled"
     },
     "zoom-range": {
-        "type": "spinbutton", "default": 3, "min": 1, "max": 8, "step": 0.5, "units": "icone",
-        "description": "Ampiezza dell'effetto (icone vicine coinvolte)", "dependency": "zoom-enabled"
+        "type": "spinbutton",
+        "default": 3,
+        "min": 1,
+        "max": 8,
+        "step": 0.5,
+        "units": "icons",
+        "description": "Effect width (nearby icons affected)",
+        "dependency": "zoom-enabled"
     },
     "zoom-spread": {
-        "type": "switch", "default": true,
-        "description": "Allarga le icone vicine invece di sovrapporle", "dependency": "zoom-enabled"
+        "type": "switch",
+        "default": true,
+        "description": "Spread nearby icons instead of overlapping them",
+        "dependency": "zoom-enabled"
     },
     "zoom-duration": {
-        "type": "spinbutton", "default": 150, "min": 0, "max": 1000, "step": 10, "units": "ms",
-        "description": "Durata dell'animazione di ingrandimento", "dependency": "zoom-enabled"
+        "type": "spinbutton",
+        "default": 150,
+        "min": 0,
+        "max": 1000,
+        "step": 10,
+        "units": "ms",
+        "description": "Magnification animation duration",
+        "dependency": "zoom-enabled"
     },
-
-    "head-anim": { "type": "header", "description": "Rimbalzo" },
-    "bounce-launch": { "type": "switch", "default": true, "description": "Rimbalzo quando avvii un'applicazione dal pannello" },
-    "bounce-urgent": { "type": "switch", "default": true, "description": "Rimbalzo quando un'applicazione chiede attenzione" },
+    "head-anim": {
+        "type": "header",
+        "description": "Bounce"
+    },
+    "bounce-launch": {
+        "type": "switch",
+        "default": true,
+        "description": "Bounce when you launch an application from the panel"
+    },
+    "bounce-urgent": {
+        "type": "switch",
+        "default": true,
+        "description": "Bounce when an application asks for attention"
+    },
     "bounce-height": {
-        "type": "scale", "default": 0.5, "min": 0.2, "max": 1.5, "step": 0.05,
-        "description": "Altezza del rimbalzo (rispetto all'icona)"
+        "type": "scale",
+        "default": 0.5,
+        "min": 0.2,
+        "max": 1.5,
+        "step": 0.05,
+        "description": "Bounce height (relative to the icon)"
     }
 }

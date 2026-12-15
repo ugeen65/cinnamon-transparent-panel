@@ -1,19 +1,18 @@
 // Cinnamon Transparent Panel
-// Copyright (C) 2026 ugeen65 - Licenza GNU GPL v3 o successiva
+// Copyright (C) 2026 ugeen65 - License: GNU GPL v3 or later
 //
-// 1. Trasparenza: lo sfondo del pannello prende il colore del tema in uso
-//    con l'opacità scelta. Funziona con qualunque tema perché non modifica
-//    i file del tema: aggiunge uno stile al pannello e lo toglie quando
-//    l'estensione viene disattivata.
-// 2. Ingrandimento delle icone al passaggio del mouse.
-// 3. Rimbalzo delle icone quando avvii un'app o quando un'app chiede attenzione.
+// 1. Transparency: the panel background keeps the colour of the current theme
+//    with the chosen opacity. It works with any theme because it does not touch
+//    the theme files: it adds a style to the panel and removes it when the
+//    extension is disabled.
+// 2. Icons magnify when the mouse passes over them.
+// 3. Icons bounce when you launch an app or when an app asks for attention.
 //
-// Come funzionano ingrandimento e rimbalzo: quando il mouse è sul pannello, ogni icona viene nascosta
-// (opacità 0, ma resta cliccabile al suo posto) e al suo posto viene disegnata
-// una copia (Clutter.Clone) in uno strato sopra il pannello. La copia può
-// essere ingrandita e fatta rimbalzare senza essere tagliata dai bordi del
-// pannello o dell'applet. Quando il mouse esce, le copie spariscono e le
-// icone originali tornano visibili.
+// How magnification and bounce work: while the mouse is on the panel, each icon
+// is hidden (opacity 0, but still clickable in its place) and a copy
+// (Clutter.Clone) is drawn on a layer above the panel. The copy can be magnified
+// and bounced without being clipped by the edges of the panel or the applet.
+// When the mouse leaves, the copies disappear and the original icons are shown again.
 
 const Main = imports.ui.main;
 const Settings = imports.ui.settings;
@@ -21,16 +20,16 @@ const { Clutter, Cinnamon, GLib, St } = imports.gi;
 
 const GWL = 'grouped-window-list@cinnamon.org';
 const LAUNCHERS = 'panel-launchers@cinnamon.org';
-// Applet da non toccare: il dock di cinnamon-zoom ha già il suo zoom; separatori e spazi non sono icone.
+// Applets to leave alone: the cinnamon-zoom dock has its own zoom; separators and spacers are not icons.
 const SKIP = ['cinnamon-zoom@ugeen65', 'separator@cinnamon.org', 'spacer@cinnamon.org'];
 
-// Posizioni del pannello (come imports.ui.panel.PanelLoc).
+// Panel positions (as imports.ui.panel.PanelLoc).
 const LOC_TOP = 0, LOC_BOTTOM = 1, LOC_LEFT = 2, LOC_RIGHT = 3;
 
 const FRAME_MS = 16;
 const BOUNCE_PERIOD = 500;
 
-let cfg = null;          // valori delle impostazioni
+let cfg = null;          // settings values
 let settings = null;
 let controllers = [];
 let globalSignals = [];
@@ -71,21 +70,21 @@ function findNamed(actor, name, out) {
     }
 }
 
-// Colore usato se il tema non dà un colore di sfondo al pannello
-// (per esempio se usa un'immagine): nero.
+// Colour used if the theme gives the panel no background colour
+// (for example if it uses an image): black.
 const FALLBACK_RGB = [0, 0, 0];
 
 class PanelLook {
     constructor(actor) {
         this.pa = actor;
-        // Stile già presente sul pannello (messo da Cinnamon o da altri):
-        // lo conserviamo e ci aggiungiamo il nostro.
+        // Style already on the panel (set by Cinnamon or by others):
+        // we keep it and add ours.
         this.original = actor.get_style();
         this.apply();
     }
 
     apply() {
-        // Prima togliamo il nostro stile, così leggiamo il colore vero del tema.
+        // First remove our style, so we read the real theme colour.
         this.pa.set_style(this.original);
         if (!cfg.transparencyEnabled) return;
 
@@ -93,7 +92,7 @@ class PanelLook {
         try {
             const bg = this.pa.get_theme_node().get_background_color();
             if (bg && bg.alpha > 0) rgb = [bg.red, bg.green, bg.blue];
-        } catch (e) { /* tema non ancora caricato: usiamo il colore di riserva */ }
+        } catch (e) { /* theme not loaded yet: use the fallback colour */ }
 
         const alpha = Math.max(0, Math.min(100, cfg.panelOpacity)) / 100;
         let style = `background-color: rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(2)});` +
@@ -103,20 +102,20 @@ class PanelLook {
     }
 
     destroy() {
-        try { this.pa.set_style(this.original); } catch (e) { /* pannello già distrutto */ }
+        try { this.pa.set_style(this.original); } catch (e) { /* panel already destroyed */ }
     }
 }
 
 class PanelZoom {
     constructor(panel) {
         this.panel = panel;
-        // Nelle versioni recenti il pannello è esso stesso un attore, prima era panel.actor.
+        // In recent versions the panel is itself an actor, before it was panel.actor.
         this.pa = panel.actor || panel;
         this.loc = panel.panelPosition;
         this.vertical = this.loc === LOC_LEFT || this.loc === LOC_RIGHT;
-        this.fx = new Map();     // attore originale -> stato dell'effetto
+        this.fx = new Map();     // original actor -> effect state
         this.items = [];
-        this.progress = 0;       // 0 = nessuno zoom, 1 = zoom pieno
+        this.progress = 0;       // 0 = no zoom, 1 = full zoom
         this.target = 0;
         this.lastTick = 0;
         this.timerId = 0;
@@ -150,14 +149,14 @@ class PanelZoom {
                 this._startLoop();
             }
         } else if (type === Clutter.EventType.BUTTON_PRESS && event.get_button() === 1) {
-            // Usiamo la pressione, non il rilascio: le icone del pannello "catturano"
-            // il mouse alla pressione (per il trascinamento) e il rilascio non passa da qui.
+            // We use the press, not the release: panel icons "grab" the mouse
+            // on press (for dragging) and the release does not pass through here.
             this._onClick(event);
         }
         return Clutter.EVENT_PROPAGATE;
     }
 
-    // Le icone del pannello, in ordine lungo il pannello.
+    // The panel icons, in order along the panel.
     _collectItems() {
         const out = [];
         const zones = [this.panel._leftBox, this.panel._centerBox, this.panel._rightBox];
@@ -231,12 +230,12 @@ class PanelZoom {
         if (!a || !a._delegate) return;
         const d = a._delegate;
         if (d.groupState && d.groupState.app) {
-            // Elenco finestre raggruppate: rimbalza solo se l'app non ha ancora finestre.
+            // Grouped window list: bounce only if the app has no windows yet.
             const app = d.groupState.app;
             if (taskbarWindows(app).length === 0)
                 this.bounce(a, 6, () => taskbarWindows(app).length > 0);
         } else if (d.appinfo) {
-            // Lanciatore: non sappiamo quando compare la finestra, due salti bastano.
+            // Launcher: we don't know when the window appears, two bounces are enough.
             this.bounce(a, 2, null);
         }
     }
@@ -299,7 +298,7 @@ class PanelZoom {
             const [w, h] = a.get_transformed_size();
             return this.vertical ? { center: y + h / 2, size: h } : { center: x + w / 2, size: w };
         });
-        // Usiamo lo spessore del pannello come misura di un'icona.
+        // Use the panel thickness as the size of an icon.
         const [pw, ph] = this.pa.get_transformed_size();
         const iconSize = this.vertical ? pw : ph;
         const range = Math.max(1, cfg.zoomRange) * iconSize;
@@ -310,15 +309,15 @@ class PanelZoom {
         let before = 0;
         items.forEach((actor, i) => {
             const f = this._getFx(actor);
-            // Gli elementi larghi (es. l'orologio) crescono quanto un'icona, non in proporzione.
+            // Wide items (e.g. the clock) grow as much as an icon, not in proportion.
             const size = geo[i].size;
             f.scale = size > iconSize * 1.5 ? 1 + (scales[i] - 1) * iconSize / size : scales[i];
-            // Lo spostamento resta locale: le icone lontane (es. l'altra metà del pannello) non si muovono.
+            // The shift stays local: distant icons (e.g. the other half of the panel) do not move.
             const local = bell((pointer - geo[i].center) / (range * 2));
             f.shift = (before + extras[i] / 2 - total / 2) * local;
             before += extras[i];
         });
-        // Icone non più presenti nello zoom: tornano normali.
+        // Icons no longer in the zoom: back to normal.
         for (const [actor, f] of this.fx) {
             if (!items.includes(actor)) {
                 f.scale = 1;
@@ -374,7 +373,7 @@ class PanelZoom {
                 f.clone = new Clutter.Clone({ source: actor, reactive: false });
                 this.overlay.add_child(f.clone);
                 f.opacity = actor.opacity;
-                actor.opacity = 0;   // resta cliccabile, ma lo vediamo solo nella copia
+                actor.opacity = 0;   // still clickable, but we only see it in the copy
             }
             const [x, y] = actor.get_transformed_position();
             const [w, h] = actor.get_transformed_size();
@@ -385,7 +384,7 @@ class PanelZoom {
             else f.clone.set_position(x + f.shift, y + offset);
             shown.push(f);
         }
-        // L'icona più grande va sopra le altre.
+        // The biggest icon goes on top of the others.
         shown.sort((a, b) => a.scale - b.scale)
             .forEach(f => this.overlay.set_child_above_sibling(f.clone, null));
     }
@@ -393,10 +392,10 @@ class PanelZoom {
     destroy() {
         if (this.timerId) GLib.source_remove(this.timerId);
         this.timerId = 0;
-        try { this.pa.disconnect(this.capturedId); } catch (e) { /* pannello già distrutto */ }
+        try { this.pa.disconnect(this.capturedId); } catch (e) { /* panel already destroyed */ }
         for (const [actor, f] of this.fx) {
             this._release(actor, f);
-            try { actor.disconnect(f.destroyId); } catch (e) { /* già distrutto */ }
+            try { actor.disconnect(f.destroyId); } catch (e) { /* already destroyed */ }
         }
         this.fx.clear();
         this.overlay.destroy();
@@ -411,7 +410,7 @@ function buildControllers() {
 
 function queueRebuild() {
     if (rebuildId) GLib.source_remove(rebuildId);
-    // Lasciamo a Cinnamon il tempo di ricreare i pannelli.
+    // Give Cinnamon time to recreate the panels.
     rebuildId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
         rebuildId = 0;
         buildControllers();
@@ -423,7 +422,7 @@ function applyLook() {
     controllers.forEach(c => c.look.apply());
 }
 
-// Quando cambi tema, il nuovo colore del pannello è pronto solo dopo un attimo.
+// When the theme changes, the new panel colour is ready only after a moment.
 function onThemeChanged() {
     if (themeIdleId) GLib.source_remove(themeIdleId);
     themeIdleId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {

@@ -1,0 +1,70 @@
+# Italian translation for cinnamon-transparent-panel@ugeen65
+# Copyright (C) 2026 ugeen65
+# This file is distributed under the same license as the extension (GPL-3.0+).
+msgid ""
+msgstr ""
+"Project-Id-Version: cinnamon-transparent-panel@ugeen65 1.0.0\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Panel transparency"
+msgstr "Trasparenza del pannello"
+
+msgid "Make the panel transparent"
+msgstr "Rendi trasparente il pannello"
+
+msgid "Background opacity (0 = transparent, 100 = as in the theme)"
+msgstr "Opacità dello sfondo (0 = trasparente, 100 = come il tema)"
+
+msgid "Remove the line and shadow on the panel edge"
+msgstr "Togli la linea e l'ombra sul bordo del pannello"
+
+msgid "Icons affected by the effects"
+msgstr "Icone coinvolte negli effetti"
+
+msgid "All panel icons (apps, menu, clock, system tray…)"
+msgstr "Tutte le icone del pannello (app, menu, orologio, area di notifica…)"
+
+msgid "Apps only (window list and launchers)"
+msgstr "Solo le app (elenco finestre e lanciatori)"
+
+msgid "Icons affected"
+msgstr "Icone coinvolte"
+
+msgid "Magnify on mouse hover"
+msgstr "Ingrandimento al passaggio del mouse"
+
+msgid "Magnify icons when the mouse passes over them"
+msgstr "Ingrandisci le icone al passaggio del mouse"
+
+msgid "Maximum magnification factor"
+msgstr "Fattore di ingrandimento massimo"
+
+msgid "icons"
+msgstr "icone"
+
+msgid "Effect width (nearby icons affected)"
+msgstr "Ampiezza dell'effetto (icone vicine coinvolte)"
+
+msgid "Spread nearby icons instead of overlapping them"
+msgstr "Allarga le icone vicine invece di sovrapporle"
+
+msgid "Magnification animation duration"
+msgstr "Durata dell'animazione di ingrandimento"
+
+msgid "Bounce"
+msgstr "Rimbalzo"
+
+msgid "Bounce when you launch an application from the panel"
+msgstr "Rimbalzo quando avvii un'applicazione dal pannello"
+
+msgid "Bounce when an application asks for attention"
+msgstr "Rimbalzo quando un'applicazione chiede attenzione"
+
+msgid "Bounce height (relative to the icon)"
+msgstr "Altezza del rimbalzo (rispetto all'icona)"
+
+msgid "Transparent panel with any theme, icons that magnify on mouse hover and bounce when you launch an app."
+msgstr "Pannello trasparente con qualunque tema, icone che si ingrandiscono al passaggio del mouse e rimbalzano quando avvii un'app."
